@@ -1,0 +1,135 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  APP_NAME: icp-automation
+  DOTNET_VERSION: "6.0"
+
+jobs:
+  # ─────────────────────────────────────────────────
+  # STAGE 1: Lint & Validate
+  # ─────────────────────────────────────────────────
+  lint:
+    name: Lint & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check script syntax (PowerShell)
+        shell: pwsh
+        run: |
+          $scripts = Get-ChildItem -Path Week2 -Filter "*.ps1" -Recurse
+          foreach ($s in $scripts) {
+            Write-Host "Checking syntax: $($s.Name)"
+            $errors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseFile($s.FullName, [ref]$null, [ref]$errors)
+            if ($errors) {
+              Write-Host "::error file=$($s.Name)::Syntax error in $($s.Name)"
+              exit 1
+            }
+            Write-Host "  OK"
+          }
+
+      - name: Validate YAML structure
+        shell: pwsh
+        run: |
+          $yamlFiles = Get-ChildItem -Path .github/workflows -Filter "*.yml"
+          if ($yamlFiles.Count -eq 0) {
+            Write-Host "::warning::No workflow YAML files found"
+          } else {
+            Write-Host "Found $($yamlFiles.Count) workflow file(s)"
+          }
+
+  # ─────────────────────────────────────────────────
+  # STAGE 2: Test
+  # ─────────────────────────────────────────────────
+  test:
+    name: Test Automation Scripts
+    needs: lint
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run test suite
+        shell: pwsh
+        run: |
+          ./Week3/run-tests.ps1
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: logs/test-results.txt
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────────
+  # STAGE 3: Build (generate deploy artifacts)
+  # ─────────────────────────────────────────────────
+  build:
+    name: Build Artifacts
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create deployment package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          Compress-Archive -Path Week2\* -DestinationPath artifacts\scripts.zip -Force
+          @"
+          {
+            "app": "${{ env.APP_NAME }}",
+            "version": "${{ github.sha }}",
+            "built_at": "$(Get-Date -Format o)",
+            "committed_by": "${{ github.actor }}"
+          }
+          "@ | Set-Content -Path artifacts\metadata.json -Force
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-package
+          path: artifacts/
+
+  # ─────────────────────────────────────────────────
+  # STAGE 4: Deploy (simulated)
+  # ─────────────────────────────────────────────────
+  deploy:
+    name: Deploy to Environment
+    needs: build
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        environment: [staging, production]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: deployment-package
+          path: artifacts
+
+      - name: Deploy to ${{ matrix.environment }}
+        shell: pwsh
+        run: |
+          $version = "${{ github.sha }}".Substring(0, 7)
+          ./Week2/deploy-script.ps1 `
+            -AppName "${{ env.APP_NAME }}" `
+            -Environment "${{ matrix.environment }}" `
+            -Version "$version" `
+            -LogPath "logs/deploy-${{ matrix.environment }}.log"
+
+      - name: Upload deployment logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-logs-${{ matrix.environment }}
+          path: logs/deploy-*.log
+        continue-on-error: true

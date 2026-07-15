@@ -1,0 +1,4 @@
+logs/
+deployments/
+test-tmp/
+*.zip

@@ -1,7 +1,7 @@
 # Internship Portfolio - InternCareerPath
 
 ## Intern Details
-- **Name**: [Your Name]
+- **Name**: Philip Hanson
 - **Program**: Self-Learning Internship (DevOps)
 - **Duration**: 6 Weeks
 - **Intern ID**: ICP-E16B1131-2026

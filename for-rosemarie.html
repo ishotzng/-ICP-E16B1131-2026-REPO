@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You, Rosemarie</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0a2e, #2d1b4e, #1a0a2e);
+    font-family: 'Lora', serif;
+    color: #f5e6ff;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Floating hearts background */
+  .hearts-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .heart-float {
+    position: absolute;
+    bottom: -60px;
+    font-size: 20px;
+    opacity: 0;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-110vh) rotate(360deg) scale(0.5); opacity: 0; }
+  }
+
+  /* Landing page */
+  .landing {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: linear-gradient(135deg, #1a0a2e, #2d1b4e, #1a0a2e);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+
+  .landing.hidden {
+    opacity: 0;
+    transform: scale(1.1);
+    pointer-events: none;
+  }
+
+  .landing-name {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    color: #ff6b9d;
+    text-shadow: 0 0 30px rgba(255, 107, 157, 0.5);
+    margin-bottom: 10px;
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+
+  .landing-sub {
+    font-size: 1rem;
+    color: #c9a0dc;
+    margin-bottom: 40px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .open-btn {
+    padding: 16px 50px;
+    border: 2px solid #ff6b9d;
+    background: transparent;
+    color: #ff6b9d;
+    font-family: 'Lora', serif;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 2px;
+  }
+
+  .open-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 157, 0.2), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .open-btn:hover::before { left: 100%; }
+
+  .open-btn:hover {
+    background: rgba(255, 107, 157, 0.15);
+    box-shadow: 0 0 30px rgba(255, 107, 157, 0.3);
+    transform: translateY(-2px);
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 20px rgba(255, 107, 157, 0.4); }
+    to { text-shadow: 0 0 40px rgba(255, 107, 157, 0.8), 0 0 80px rgba(255, 107, 157, 0.3); }
+  }
+
+  /* Letter container */
+  .letter-wrapper {
+    position: relative;
+    z-index: 10;
+    max-width: 720px;
+    width: 90%;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s ease 0.8s, transform 1s ease 0.8s;
+    padding: 40px 0;
+  }
+
+  .letter-wrapper.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .letter-envelope {
+    position: relative;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(255, 107, 157, 0.2);
+    border-radius: 20px;
+    padding: 50px 45px;
+    backdrop-filter: blur(10px);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .letter-envelope::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 30%;
+    width: 40%; height: 3px;
+    background: linear-gradient(90deg, transparent, #ff6b9d, transparent);
+    border-radius: 0 0 3px 3px;
+  }
+
+  .dear-name {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.2rem;
+    color: #ff6b9d;
+    margin-bottom: 30px;
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+
+  .letter-body p {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    margin-bottom: 22px;
+    color: #e8d5f5;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .letter-body p.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .letter-body .highlight {
+    color: #ff6b9d;
+    font-weight: 600;
+  }
+
+  .letter-body .emphasis {
+    font-style: italic;
+    color: #c9a0dc;
+  }
+
+  .signature {
+    margin-top: 40px;
+    text-align: right;
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.8rem;
+    color: #ff6b9d;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  .signature.show { opacity: 1; }
+
+  .heart-divider {
+    text-align: center;
+    margin: 30px 0;
+    font-size: 1.5rem;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  .heart-divider.show { opacity: 1; }
+
+  .heart-divider span {
+    display: inline-block;
+    color: #ff6b9d;
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+  }
+
+  /* Sparkle cursor effect */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ff6b9d;
+    z-index: 9999;
+    animation: sparkleAnim 0.8s ease-out forwards;
+  }
+
+  @keyframes sparkleAnim {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .letter-envelope {
+      padding: 35px 25px;
+    }
+    .dear-name {
+      font-size: 1.8rem;
+    }
+    .letter-body p {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- Landing Page -->
+<div class="landing" id="landing">
+  <div class="landing-name">Rosemarie</div>
+  <div class="landing-sub">you have a message</div>
+  <button class="open-btn" id="openBtn" onclick="openLetter()">Open</button>
+</div>
+
+<!-- Letter -->
+<div class="letter-wrapper" id="letterWrapper">
+  <div class="letter-envelope">
+    <div class="dear-name">My Dearest Rosemarie,</div>
+    <div class="letter-body" id="letterBody"></div>
+    <div class="heart-divider" id="heartDivider"><span>&#10084;</span></div>
+    <div class="signature" id="signature">Yours, Always</div>
+  </div>
+</div>
+
+<script>
+  const paragraphs = [
+    `I have been lying here thinking about everything, and honestly... there's something I need to tell you before you even get out of bed today.`,
+    `When you said you think I deserve better, that I shouldn't be with someone like you... it made me pause. And I realized something about us that I don't think you fully see yet.`,
+    `You think you're holding me back, but the truth is? <span class="highlight">You are the absolute best part of my entire day.</span>`,
+    `You look at me and see my guard up, but what you don't realize is how completely you've melted it. You are so <span class="highlight">breathtakingly beautiful</span> inside and out that you leave me speechless. You are the sweetest, most amazing, and effortlessly sexy woman I have ever known, and no distance between Nigeria and the Cook Islands could ever change that. <span class="highlight">You are my paradise.</span>`,
+    `You're sweet in ways you don't even notice. Caring in ways words can never fully describe. You're funny, gentle, incredibly attractive, and yes... <span class="highlight">so unbelievably sexy</span> that sometimes I just catch myself smiling because I get to call you mine.`,
+    `You keep saying I deserve better... <br><br> <span class="emphasis">But what if better is exactly what I already have?</span>`,
+    `<span class="highlight">Because to me, you are not someone I have to convince myself to love. You're the woman I choose, over and over again, with a full heart.</span>`,
+    `So when you wake up this morning, I hope the first thing you remember isn't your fears.<br><br> I hope it's this... <br><br> <span class="highlight">There is a man thousands of kilometers away who thinks you're breathtaking, precious, deeply loved, and worth choosing every single day.</span><br><br> <span class="emphasis">And that man is never going to stop reminding you.</span>`
+  ];
+
+  function createHeartFloat() {
+    const bg = document.getElementById('heartsBg');
+    const heart = document.createElement('div');
+    heart.className = 'heart-float';
+    heart.innerHTML = '&#10084;';
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.fontSize = (12 + Math.random() * 18) + 'px';
+    heart.style.animationDuration = (6 + Math.random() * 8) + 's';
+    heart.style.animationDelay = Math.random() * 2 + 's';
+    heart.style.opacity = 0;
+    bg.appendChild(heart);
+    setTimeout(() => heart.remove(), 16000);
+  }
+
+  setInterval(createHeartFloat, 600);
+
+  function openLetter() {
+    document.getElementById('landing').classList.add('hidden');
+    const wrapper = document.getElementById('letterWrapper');
+    setTimeout(() => {
+      wrapper.classList.add('visible');
+      revealParagraphs();
+    }, 600);
+  }
+
+  function revealParagraphs() {
+    const body = document.getElementById('letterBody');
+    paragraphs.forEach((text, i) => {
+      const p = document.createElement('p');
+      p.innerHTML = text;
+      body.appendChild(p);
+      setTimeout(() => p.classList.add('show'), 300 + i * 700);
+    });
+
+    const totalDelay = 300 + paragraphs.length * 700 + 500;
+    setTimeout(() => {
+      document.getElementById('heartDivider').classList.add('show');
+    }, totalDelay);
+    setTimeout(() => {
+      document.getElementById('signature').classList.add('show');
+    }, totalDelay + 800);
+  }
+
+  // Sparkle effect on mouse move
+  document.addEventListener('mousemove', (e) => {
+    if (Math.random() > 0.85) {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'sparkle';
+      sparkle.style.left = e.clientX + 'px';
+      sparkle.style.top = e.clientY + 'px';
+      document.body.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 800);
+    }
+  });
+</script>
+</body>
+</html>
